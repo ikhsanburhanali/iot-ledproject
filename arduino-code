@@ -1,0 +1,48 @@
+#define BLYNK_TEMPLATE_ID "Your_Template_ID"
+#define BLYNK_TEMPLATE_NAME "Your_Template_Name"
+#define BLYNK_AUTH_TOKEN "Your_Auth_Token"
+
+#include <WiFi.h>
+#include <WiFiClient.h>
+#include <BlynkSimpleEsp32.h>
+
+// WiFi credentials
+char auth[] = BLYNK_AUTH_TOKEN;
+char ssid[] = "Your_WiFi_Name";
+char pass[] = "Your_WiFi_Password";
+
+// Define LED Pins
+const int ledPins[] = {18, 19, 21, 22};
+const int numLeds = 4;
+
+// V1: Synchronous Control (All at once)
+BLYNK_WRITE(V1) {
+  int value = param.asInt();
+  for (int i = 0; i < numLeds; i++) {
+    digitalWrite(ledPins[i], value);
+  }
+}
+
+// V2: Sequential Control (In turn)
+BLYNK_WRITE(V2) {
+  int value = param.asInt();
+  if (value == 1) { // Only trigger when button is pressed
+    for (int i = 0; i < numLeds; i++) {
+      digitalWrite(ledPins[i], HIGH);
+      delay(200);
+      digitalWrite(ledPins[i], LOW);
+    }
+  }
+}
+
+void setup() {
+  for (int i = 0; i < numLeds; i++) {
+    pinMode(ledPins[i], OUTPUT);
+  }
+  
+  Blynk.begin(auth, ssid, pass);
+}
+
+void loop() {
+  Blynk.run();
+}
